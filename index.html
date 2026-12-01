@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Study Coach">
+<title>Study Coach</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--card2:#20242f;--line:#2a2f3d;--text:#e9ebf2;--muted:#9097a8;--accent:#7b8cff;--good:#34c3a0;--warn:#f2a649;--bad:#ef6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:5;background:rgba(15,17,23,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top-in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 18px 10px}
+h1{margin:0;font-size:24px;letter-spacing:-.01em}
+h3{margin:0 0 8px;font-size:18px}
+.eyebrow{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+main{max-width:560px;margin:0 auto;padding:4px 14px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;font:600 14px/1 inherit;background:var(--accent);color:#0b0d14;cursor:pointer}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #5a2c2c}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.wide{width:100%;padding:13px}
+.icon-btn{background:var(--card2);border:1px solid var(--line);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:19px}
+.stats span{color:var(--muted);font-size:12px}
+.banner{border-radius:14px;padding:12px 14px;margin:10px 0;border:1px solid}
+.banner.good{background:rgba(52,195,160,.08);border-color:rgba(52,195,160,.35)}
+.banner.bad{background:rgba(239,107,107,.08);border-color:rgba(239,107,107,.4)}
+.banner.warn{background:rgba(242,166,73,.08);border-color:rgba(242,166,73,.4)}
+.banner b{display:block;margin-bottom:2px}
+.sess{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px;margin:8px 0}
+.sess .time{min-width:62px;font-weight:700;font-variant-numeric:tabular-nums}
+.sess .body{flex:1;min-width:0}
+.sess .title{font-weight:600;margin:2px 0}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.timer{text-align:center;border-color:var(--accent)}
+.timer .big{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.sec-title{margin:18px 2px 4px;display:flex;justify-content:space-between;align-items:baseline}
+.day{margin:12px 0}
+.day-h{display:flex;justify-content:space-between;font-weight:700;padding:0 2px 4px}
+.mini{display:flex;gap:10px;padding:7px 10px;border-left:3px solid var(--c);background:var(--card);border-radius:8px;margin:4px 0;font-size:13.5px}
+.mini .t{color:var(--muted);min-width:58px;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:99px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.check{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:none;color:transparent;font-weight:800;cursor:pointer;margin-top:1px}
+.task.done .check{background:var(--good);border-color:var(--good);color:#0b0d14}
+.task.done .title{text-decoration:line-through;color:var(--muted)}
+.tbody{flex:1;min-width:0;cursor:pointer}
+.late{color:var(--bad);font-weight:700}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#141720;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs-in{max-width:560px;margin:0 auto;display:flex}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);padding:15px 0;font:600 14px inherit;cursor:pointer}
+.tabs button.active{color:var(--accent)}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet.hidden{display:none}
+.sheet-card{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+input,select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px inherit;color-scheme:dark}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days7 label{text-align:center;margin:0 0 4px}
+.days7 input{padding:8px 4px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b3040;color:var(--text);padding:10px 16px;border-radius:12px;z-index:20;font-size:14px;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.toast.hidden{display:none}
+.busy-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div><div class="eyebrow" id="hdrDate"></div><h1 id="hdrTitle">Today</h1></div>
+  <button class="icon-btn" data-a="tab" data-v="settings" aria-label="Settings">⚙</button>
+</div></header>
+<main id="view"></main>
+<nav class="tabs"><div class="tabs-in">
+  <button data-a="tab" data-v="today">Today</button>
+  <button data-a="tab" data-v="plan">Plan</button>
+  <button data-a="tab" data-v="progress">Progress</button>
+</div></nav>
+<div id="sheet" class="sheet hidden"><div class="sheet-card" id="sheetBody"></div></div>
+<div id="toast" class="toast hidden"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+<script>
+/* ---------- Curriculum (from your 6-month roadmap) ---------- */
+const TRACKS={
+  core:{name:'ML · Data Science · CV',short:'ML / DS / CV',color:'#7b8cff'},
+  neuro:{name:'Neuroscience',short:'Neuro',color:'#34c3a0'},
+  cyber:{name:'Cybersecurity',short:'Cyber',color:'#f2a649'}
+};
+const CURRICULUM=[
+ ['core',1,'CS50P – Python (Harvard)',25,'https://cs50.harvard.edu/python/'],
+ ['core',1,'Kaggle Learn – Python, Pandas, Data Viz',8,'https://www.kaggle.com/learn'],
+ ['core',1,'MIT Missing Semester – shell, Git, tools',8,'https://missing.csail.mit.edu/'],
+ ['core',1,'3Blue1Brown – Linear Algebra + Calculus',8,'https://www.3blue1brown.com/topics/linear-algebra'],
+ ['core',1,'Khan Academy – Statistics & Probability',15,'https://www.khanacademy.org/math/statistics-probability'],
+ ['core',1,'Mathematics for ML book – ch. 2–6',12,'https://mml-book.github.io/'],
+ ['core',1,'Project: EDA on a Kaggle dataset → GitHub',8,'https://www.kaggle.com/datasets'],
+ ['core',2,'Andrew Ng – Machine Learning Specialization',40,'https://www.coursera.org/specializations/machine-learning-introduction'],
+ ['core',2,'Géron Hands-On ML – Part I (ch. 1–9) + notebooks',35,'https://github.com/ageron/handson-ml3'],
+ ['core',2,'ISLP – selected chapters + Python labs',15,'https://www.statlearning.com/'],
+ ['core',2,'StatQuest – fill gaps (trees, PCA, boosting)',5,'https://www.youtube.com/@statquest'],
+ ['core',2,'Kaggle Learn – SQL + Intermediate ML',8,'https://www.kaggle.com/learn'],
+ ['core',2,'Project: Kaggle competition (Titanic → House Prices)',12,'https://www.kaggle.com/competitions'],
+ ['core',3,'3Blue1Brown – Neural Networks series',3,'https://www.3blue1brown.com/topics/neural-networks'],
+ ['core',3,'Karpathy – Neural Networks: Zero to Hero',30,'https://karpathy.ai/zero-to-hero.html'],
+ ['core',3,'fast.ai – Practical Deep Learning',25,'https://course.fast.ai/'],
+ ['core',3,'Géron Hands-On ML – Part II (neural nets)',18,'https://github.com/ageron/handson-ml3'],
+ ['core',3,'d2l.ai – PyTorch chapters (reference)',10,'https://d2l.ai/'],
+ ['core',3,'Project: MLP from scratch (NumPy vs PyTorch)',8,''],
+ ['core',4,'CS231n – lectures + notes',30,'https://cs231n.stanford.edu/'],
+ ['core',4,'CS231n – assignments',25,'https://cs231n.stanford.edu/'],
+ ['core',4,'First Principles of Computer Vision (Shree Nayar)',12,'https://fpcv.cs.columbia.edu/'],
+ ['core',4,'OpenCV + Ultralytics YOLO practice',10,'https://docs.ultralytics.com/'],
+ ['core',4,'Project: fine-tune a vision model + Gradio demo',12,'https://huggingface.co/spaces'],
+ ['core',5,'How to read papers + read 5 papers',12,'https://huggingface.co/papers'],
+ ['core',5,'Reproduce one paper (ResNet or ViT)',30,'https://nn.labml.ai/'],
+ ['core',5,'Experiment tracking – W&B / MLflow',4,'https://wandb.ai/site/'],
+ ['core',6,'Made With ML – MLOps basics',15,'https://madewithml.com/'],
+ ['core',6,'Capstone project',35,''],
+ ['core',6,'Capstone write-up (arXiv-style report)',8,''],
+ ['neuro',1,'Neuroscience Online – neurons, synapses, spikes',8,'https://nba.uth.tmc.edu/neuroscience/'],
+ ['neuro',2,'Computational Neuroscience (UW, Coursera)',20,'https://www.coursera.org/learn/computational-neuroscience'],
+ ['neuro',2,'Neuronal Dynamics ch. 1–2 + code a LIF neuron',8,'https://neuronaldynamics.epfl.ch/online/'],
+ ['neuro',3,'Neuromatch – Model Types & Model Fitting',10,'https://compneuro.neuromatch.io/'],
+ ['neuro',4,'Neuromatch – Linear Systems + Deep Learning days',10,'https://compneuro.neuromatch.io/'],
+ ['neuro',4,'Visual system & V1 receptive fields',4,'https://nba.uth.tmc.edu/neuroscience/'],
+ ['neuro',5,'Neuromatch – NeuroAI material',10,'https://neuroai.neuromatch.io/'],
+ ['neuro',5,'Models of the Mind (Grace Lindsay) – book',8,''],
+ ['cyber',1,'TryHackMe – Pre Security (free rooms)',12,'https://tryhackme.com/path/outline/presecurity'],
+ ['cyber',1,'OverTheWire – Bandit',8,'https://overthewire.org/wargames/bandit/'],
+ ['cyber',2,'TryHackMe – Cyber Security 101 (free rooms)',12,'https://tryhackme.com/'],
+ ['cyber',2,'Professor Messer – Security+ videos (selected)',10,'https://www.professormesser.com/'],
+ ['cyber',3,'PortSwigger Web Security Academy – SQLi + XSS',12,'https://portswigger.net/web-security'],
+ ['cyber',4,'picoCTF – beginner problems',10,'https://picoctf.org/'],
+ ['cyber',5,'Adversarial ML – OWASP ML Top 10 + FGSM/PGD',8,'https://owasp.org/www-project-machine-learning-security-top-10/']
+];
+
+/* ---------- Date helpers ---------- */
+const KEY='studycoach.v1';
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const todayStr=()=>ds(new Date());
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ds(d)};
+const dow=s=>parseD(s).getDay();
+const fmtDate=(s,o={weekday:'short',month:'short',day:'numeric'})=>parseD(s).toLocaleDateString(undefined,o);
+const hm=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`};
+const toMin=t=>{const [h,m]=(t||'0:0').split(':').map(Number);return h*60+m};
+const clock=m=>{const d=new Date();d.setHours(Math.floor(m/60)%24,Math.round(m%60),0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYNAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* ---------- State ---------- */
+function defaultState(){
+  const start=todayStr();
+  return {v:1,
+    settings:{start,end:addDays(start,182),dayMin:[240,180,180,180,180,180,360],startTime:'19:00',startWeekend:'10:00',sessionMin:50,breakMin:10},
+    tasks:CURRICULUM.map((t,i)=>({id:'t'+i,track:t[0],month:t[1],title:t[2],hours:t[3],url:t[4],doneMin:0,done:false})),
+    busy:{},log:[],checkins:{},active:null,nextId:CURRICULUM.length,ui:{}};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.busy??={};s.log??=[];s.checkins??={};s.ui??={};return s}}catch(e){}return defaultState()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+let state=load(); save();
+let view='today', deferredPrompt=null;
+
+/* ---------- Scheduling ---------- */
+const remainingMin=t=>t.done?0:Math.max(0,Math.round(t.hours*60)-t.doneMin);
+function loggedOn(d){let m=0;for(const l of state.log)if(l.date===d)m+=l.min;return m}
+function dayCap(d){return Math.max(0,(state.settings.dayMin[dow(d)]||0)-(state.busy[d]||0))}
+function startOf(d){const w=dow(d),s=state.settings;return toMin(w===0||w===6?s.startWeekend:s.startTime)}
+
+function buildPlan(){
+  const s=state.settings,today=todayStr(),queues={},rem={};
+  for(const k in TRACKS){queues[k]=state.tasks.filter(t=>t.track===k&&remainingMin(t)>0).map(t=>({t,left:remainingMin(t)}));rem[k]=queues[k].reduce((a,q)=>a+q.left,0)}
+  const total=Object.values(rem).reduce((a,b)=>a+b,0),share={},alloc={};
+  for(const k in rem){share[k]=total?rem[k]/total:0;alloc[k]=0}
+  let allocTotal=0,left=total,finish=null,capUntilEnd=0;const days=[];
+  let d=today<s.start?s.start:today;
+  for(let i=0;i<1100&&left>0;i++,d=addDays(d,1)){
+    let cap=dayCap(d),t=startOf(d);
+    if(d===today){cap=Math.max(0,cap-loggedOn(d));const n=new Date();const now=Math.ceil((n.getHours()*60+n.getMinutes())/5)*5;
+      if(state.active)t=Math.max(t,now+Math.max(0,state.active.planned-Math.round((Date.now()-state.active.start)/60000))+s.breakMin);else t=Math.max(t,now)}
+    cap=Math.min(cap,Math.max(0,24*60-t));
+    if(d<=s.end)capUntilEnd+=cap;
+    const sessions=[];
+    while(cap>=10&&left>0){
+      let best=null,bv=-Infinity;
+      for(const k in rem){if(rem[k]<=0)continue;const v=share[k]-(allocTotal?alloc[k]/allocTotal:0);if(v>bv+1e-9){bv=v;best=k}}
+      const q=queues[best][0],len=Math.min(s.sessionMin,cap,q.left);
+      sessions.push({track:best,taskId:q.t.id,title:q.t.title,url:q.t.url,start:t,min:len});
+      q.left-=len;rem[best]-=len;left-=len;alloc[best]+=len;allocTotal+=len;cap-=len;t+=len+s.breakMin;
+      if(q.left<=0)queues[best].shift();
+    }
+    days.push({date:d,sessions});
+    if(left<=0)finish=d;
+  }
+  for(;d<=s.end;d=addDays(d,1))capUntilEnd+=dayCap(d);
+  return {days,finish,total,capUntilEnd};
+}
+
+function planStatus(plan){
+  const s=state.settings;
+  if(plan.total===0)return{kind:'good',head:'All done 🎉',text:'Every item on your roadmap is complete.'};
+  if(plan.finish&&plan.finish<=s.end){
+    const spare=Math.round((parseD(s.end)-parseD(plan.finish))/864e5);
+    return{kind:'good',head:'On track',text:`Projected finish ${fmtDate(plan.finish)} — ${spare} day${spare===1?'':'s'} before your ${fmtDate(s.end,{month:'short',day:'numeric'})} goal.`};
+  }
+  const short=Math.max(0,plan.total-plan.capUntilEnd);let studyDays=0;
+  for(let d=todayStr();d<=s.end;d=addDays(d,1))if(dayCap(d)>0)studyDays++;
+  const extra=studyDays?Math.ceil(short/studyDays):0;
+  return{kind:'bad',head:'Behind schedule',
+    text:`At this pace you finish ${plan.finish?fmtDate(plan.finish,{month:'short',day:'numeric',year:'numeric'}):'never (no study time set)'} — ${hm(short)} short of your ${fmtDate(s.end,{month:'short',day:'numeric'})} goal.`,
+    fix:studyDays?`Fix it: add ~${extra} min per study day, move the goal date, or trim tasks.`:'Set your study hours in Settings.'};
+}
+
+function stats(){
+  const s=state.settings,t=todayStr();
+  const totalMin=state.tasks.reduce((a,x)=>a+Math.round(x.hours*60),0);
+  const doneMin=state.tasks.reduce((a,x)=>a+(x.done?Math.round(x.hours*60):Math.min(x.doneMin,Math.round(x.hours*60))),0);
+  let capAll=0,capPast=0;
+  for(let d=s.start;d<=s.end;d=addDays(d,1)){const c=s.dayMin[dow(d)];capAll+=c;if(d<t)capPast+=c}
+  const expected=capAll?totalMin*capPast/capAll:0;
+  let streak=loggedOn(t)>0?1:0;
+  for(let i=1;i<1000;i++){const d=addDays(t,-i);if(d<s.start)break;if(loggedOn(d)>0){streak++;continue}if(dayCap(d)<10||state.checkins[d]==='busy')continue;break}
+  let missed=0;
+  for(let d=s.start;d<t;d=addDays(d,1))if(dayCap(d)>=10&&loggedOn(d)===0&&state.checkins[d]!=='busy')missed++;
+  let plan7=0,did7=0;
+  for(let i=1;i<=7;i++){const d=addDays(t,-i);if(d<s.start)break;plan7+=dayCap(d);did7+=loggedOn(d)}
+  const wd=(dow(t)+6)%7;let week=0,weekPlan=0;
+  for(let i=0;i<7;i++){const d=addDays(t,i-wd);if(i<=wd)week+=loggedOn(d);weekPlan+=dayCap(d)}
+  return{totalMin,doneMin,expected,streak,missed,plan7,did7,week,weekPlan};
+}
+
+function pendingCheckin(){
+  const t=todayStr();
+  for(let i=1;i<=7;i++){const d=addDays(t,-i);if(d<state.settings.start)break;
+    if(state.checkins[d]||dayCap(d)<10||loggedOn(d)>0)continue;return d}
+  return null;
+}
+
+/* ---------- Rendering ---------- */
+const V=document.getElementById('view');
+function render(){
+  const plan=buildPlan(),st=stats();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
+  document.getElementById('hdrDate').textContent=fmtDate(todayStr(),{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('hdrTitle').textContent={today:'Today',plan:'Plan',progress:'Progress',settings:'Settings'}[view];
+  V.innerHTML=view==='today'?renderToday(plan,st):view==='plan'?renderPlan(plan):view==='progress'?renderProgress(plan,st):renderSettings();
+  scheduleNotifs(plan);
+}
+
+function sessionCard(s,i){
+  const tr=TRACKS[s.track];
+  return `<div class="sess" style="--c:${tr.color}">
+    <div class="time">${clock(s.start)}</div>
+    <div class="body"><span class="chip">${tr.short}</span>
+      <div class="title">${esc(s.title)}</div>
+      <div class="muted small">${hm(s.min)}${s.url?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">open resource ↗</a>`:''}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" data-a="start" data-id="${s.taskId}" data-min="${s.min}">Start</button>
+        <button class="btn sm ghost" data-a="skip" data-min="${s.min}">Can't now</button>
+      </div></div></div>`;
+}
+
+function renderToday(plan,st){
+  const t=todayStr(),today=plan.days.find(d=>d.date===t),sessions=today?today.sessions:[];
+  const logged=loggedOn(t),left=sessions.reduce((a,x)=>a+x.min,0),ci=pendingCheckin(),ps=planStatus(plan);
+  const diff=st.doneMin-st.expected;
+  let h='';
+  if(ci)h+=`<div class="banner warn"><b>Check-in: ${fmtDate(ci,{weekday:'long',month:'short',day:'numeric'})}</b>
+    You had ${hm(dayCap(ci))} planned and logged nothing. Be honest:
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="ci" data-d="${ci}" data-v="busy">I was genuinely busy</button><button class="btn sm ghost" data-a="ci" data-d="${ci}" data-v="skipped">I skipped it</button></div></div>`;
+  h+=installHint();
+  h+=`<div class="stats"><div><b>🔥 ${st.streak}</b><span>day streak</span></div><div><b>${hm(logged)}</b><span>done today</span></div><div><b>${hm(left)}</b><span>left today</span></div></div>`;
+  if(ps.kind==='bad')h+=`<div class="banner bad"><b>${ps.head}</b>${ps.text}<div class="small muted" style="margin-top:4px">${ps.fix}</div></div>`;
+  else if(diff<-60)h+=`<div class="banner warn"><b>Behind your ideal pace by ${hm(-diff)}</b>The plan still fits, but don't let it slide further.</div>`;
+  if(state.active){
+    const a=state.active,task=state.tasks.find(x=>x.id===a.taskId);
+    h+=`<div class="card timer"><div class="eyebrow">Studying now</div><div style="font-weight:600;margin-top:4px">${esc(task?task.title:'')}</div>
+      <div class="big" id="tmr">${(s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`)(Math.floor((Date.now()-a.start)/1000))}</div><div class="muted small">Planned ${hm(a.planned)} · phone down, notifications off</div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="finish">Finish &amp; log</button><button class="btn ghost" data-a="cancel">Cancel</button></div></div>`;
+  }
+  h+=`<div class="sec-title"><h3 style="margin:0">Up next</h3><span class="muted small">${sessions.length} session${sessions.length===1?'':'s'}</span></div>`;
+  if(sessions.length)h+=sessions.map(sessionCard).join('');
+  else{
+    let msg;
+    if(plan.total===0)msg='Roadmap complete. Seriously impressive.';
+    else if(state.busy[t]&&dayCap(t)===0)msg='You marked today as busy. Your plan has moved forward.';
+    else if(!state.settings.dayMin[dow(t)])msg='Rest day. Recharge — tomorrow is planned.';
+    else if(logged>0)msg='Done for today 💪 Everything planned is logged.';
+    else msg='No time left in today’s window. Remaining work has moved to the next days.';
+    h+=`<div class="card muted">${msg}</div>`;
+  }
+  h+=`<button class="btn wide ghost" style="margin-top:8px" data-a="busySheet">I’m busy — reschedule</button>`;
+  const logs=state.log.filter(l=>l.date===t);
+  if(logs.length){h+=`<div class="sec-title"><h3 style="margin:0">Done today</h3></div><div class="card">`+
+    logs.map(l=>{const task=state.tasks.find(x=>x.id===l.taskId);return `<div class="row" style="justify-content:space-between;padding:4px 0"><span>✓ ${esc(task?task.title:'(deleted)')}</span><span class="muted">${hm(l.min)}</span></div>`}).join('')+`</div>`}
+  return h;
+}
+
+function installHint(){
+  if(state.ui.hideInstall||matchMedia('(display-mode: standalone)').matches||navigator.standalone)return'';
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="banner good"><b>Install on your phone</b>${deferredPrompt?'Add it to your home screen so it works like an app.':ios?'In Safari tap Share → <b style="display:inline">Add to Home Screen</b>.':'In Chrome open the ⋮ menu → <b style="display:inline">Install app</b> / Add to Home screen.'}
+    <div class="row" style="margin-top:8px">${deferredPrompt?'<button class="btn sm" data-a="install">Install</button>':''}<button class="btn sm ghost" data-a="hideInstall">Hide</button></div></div>`;
+}
+
+function renderPlan(plan){
+  const ps=planStatus(plan),s=state.settings;
+  let h=`<div class="banner ${ps.kind}"><b>${ps.head}</b>${ps.text}${ps.fix?`<div class="small muted" style="margin-top:4px">${ps.fix}</div>`:''}</div>
+  <div class="card"><div class="muted small">Goal window</div><div style="font-weight:600">${fmtDate(s.start,{month:'short',day:'numeric',year:'numeric'})} → ${fmtDate(s.end,{month:'short',day:'numeric',year:'numeric'})}</div>
+  <div class="muted small" style="margin-top:4px">${hm(plan.total)} of study left. The plan rebuilds itself every time you log, skip or mark busy days.</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-a="ics">Add next 2 weeks to calendar</button><button class="btn sm ghost" data-a="notif">${notifLabel()}</button><button class="btn sm ghost" data-a="busySheet">I’m busy…</button></div></div>`;
+  for(const day of plan.days.slice(0,14)){
+    const tot=day.sessions.reduce((a,x)=>a+x.min,0),busy=state.busy[day.date];
+    h+=`<div class="day"><div class="day-h"><span>${day.date===todayStr()?'Today':fmtDate(day.date)}</span><span class="muted small">${tot?hm(tot):busy?'busy':'rest'}${busy&&tot?' · partly busy':''}</span></div>`+
+      day.sessions.map(x=>`<div class="mini" style="--c:${TRACKS[x.track].color}"><span class="t">${clock(x.start)}</span><span>${esc(x.title)} <span class="muted">· ${hm(x.min)}</span></span></div>`).join('')+`</div>`;
+  }
+  return h;
+}
+
+function monthRange(m){const s=state.settings.start;return[addDays(s,Math.round((m-1)*30.44)),addDays(s,Math.round(m*30.44)-1)]}
+
+function renderProgress(plan,st){
+  const pct=st.totalMin?Math.round(100*st.doneMin/st.totalMin):0,exp=st.totalMin?Math.round(100*st.expected/st.totalMin):0;
+  const keep=st.plan7?Math.round(100*Math.min(st.did7,st.plan7)/st.plan7):null;
+  let h=`<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:28px">${pct}%</b><span class="muted">${hm(st.doneMin)} / ${hm(st.totalMin)}</span></div>
+    <div class="bar" style="height:10px;position:relative"><i style="width:${pct}%"></i></div>
+    <div class="small ${pct>=exp-1?'':'late'}" style="${pct>=exp-1?'color:var(--good)':''}">${pct>=exp-1?'✓ At or ahead of':'✗ Behind'} ideal pace (${exp}% by today)</div></div>
+  <div class="stats"><div><b>🔥 ${st.streak}</b><span>day streak</span></div><div><b style="color:${st.missed?'var(--bad)':'inherit'}">${st.missed}</b><span>days skipped</span></div><div><b>${keep===null?'—':keep+'%'}</b><span>kept (7 days)</span></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>This week</b><span class="muted">${hm(st.week)} / ${hm(st.weekPlan)}</span></div><div class="bar"><i style="width:${st.weekPlan?Math.min(100,100*st.week/st.weekPlan):0}%"></i></div></div>
+  <div class="card">`+Object.entries(TRACKS).map(([k,tr])=>{
+    const ts=state.tasks.filter(x=>x.track===k),tot=ts.reduce((a,x)=>a+x.hours*60,0),dn=ts.reduce((a,x)=>a+(x.done?x.hours*60:Math.min(x.doneMin,x.hours*60)),0);
+    return `<div style="--c:${tr.color};margin:6px 0"><div class="row" style="justify-content:space-between"><span>${tr.name}</span><span class="muted small">${tot?Math.round(100*dn/tot):0}%</span></div><div class="bar"><i style="width:${tot?100*dn/tot:0}%"></i></div></div>`}).join('')+`</div>
+  <div class="sec-title"><h3 style="margin:0">Roadmap</h3><button class="btn sm ghost" data-a="addTask">+ Add</button></div>`;
+  const months=[...new Set(state.tasks.map(t=>t.month))].sort((a,b)=>a-b);
+  for(const m of months){
+    const [a,b]=monthRange(m),past=todayStr()>b;
+    h+=`<div class="card"><div class="row" style="justify-content:space-between"><b>Month ${m}</b><span class="muted small">${fmtDate(a,{month:'short',day:'numeric'})} – ${fmtDate(b,{month:'short',day:'numeric'})}</span></div>`+
+      state.tasks.filter(t=>t.month===m).map(t=>{const tot=t.hours*60,p=t.done?100:Math.min(100,100*t.doneMin/tot||0),tr=TRACKS[t.track];
+        return `<div class="task ${t.done?'done':''}" style="--c:${tr.color}"><button class="check" data-a="toggle" data-id="${t.id}" aria-label="Mark done">✓</button>
+          <div class="tbody" data-a="task" data-id="${t.id}"><div class="title">${esc(t.title)}</div><div class="bar"><i style="width:${p}%"></i></div>
+          <div class="muted small">${tr.short} · ${hm(t.done?tot:Math.min(t.doneMin,tot))} / ${hm(tot)}${past&&!t.done?' · <span class="late">overdue</span>':''}</div></div></div>`}).join('')+`</div>`;
+  }
+  return h;
+}
+
+function notifLabel(){if(!('Notification' in window))return'Reminders unsupported';return Notification.permission==='granted'?'Reminders on ✓':'Turn on reminders'}
+
+function renderSettings(){
+  const s=state.settings,order=[1,2,3,4,5,6,0];
+  return `<div class="card"><h3>Goal</h3><div class="grid2">
+    <div><label>Start date</label><input type="date" data-s="start" value="${s.start}"></div>
+    <div><label>Finish by</label><input type="date" data-s="end" value="${s.end}"></div></div></div>
+  <div class="card"><h3>Study hours per day</h3><div class="muted small">Be realistic. The app tells you if it isn’t enough.</div>
+    <div class="days7" style="margin-top:10px">${order.map(i=>`<div><label>${DAYNAMES[i]}</label><input type="number" min="0" max="16" step="0.5" inputmode="decimal" data-s="day" data-i="${i}" value="${s.dayMin[i]/60}"></div>`).join('')}</div>
+    <div class="grid2"><div><label>Weekday start</label><input type="time" data-s="startTime" value="${s.startTime}"></div><div><label>Weekend start</label><input type="time" data-s="startWeekend" value="${s.startWeekend}"></div>
+    <div><label>Session (min)</label><input type="number" min="15" max="180" step="5" data-s="sessionMin" value="${s.sessionMin}"></div><div><label>Break (min)</label><input type="number" min="0" max="60" step="5" data-s="breakMin" value="${s.breakMin}"></div></div></div>
+  <div class="card"><h3>Reminders</h3><div class="muted small">Phones only show web-app notifications reliably while the app is open. For guaranteed reminders, add your plan to your phone calendar (re-add after big changes).</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" data-a="ics">Add next 2 weeks to calendar</button><button class="btn sm ghost" data-a="notif">${notifLabel()}</button></div></div>
+  <div class="card"><h3>Backup</h3><div class="muted small">Your data lives only on this phone. Export a backup now and then.</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-a="export">Export backup</button><button class="btn sm ghost" data-a="import">Import backup</button><button class="btn sm danger" data-a="reset">Reset everything</button></div></div>`;
+}
+
+/* ---------- Sheets ---------- */
+const sheet=document.getElementById('sheet'),sheetBody=document.getElementById('sheetBody');
+function openSheet(html){sheetBody.innerHTML=html;sheet.classList.remove('hidden')}
+function closeSheet(){sheet.classList.add('hidden')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+
+function busySheet(){
+  const t=todayStr(),upcoming=Object.keys(state.busy).filter(d=>d>=t).sort();
+  openSheet(`<h3>I’m busy</h3><div class="muted small">Nothing is lost — the work moves into your next free slots, and the app tells you if the deadline is at risk.</div>
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-a="busyQuick" data-v="today">Rest of today</button><button class="btn sm" data-a="busyQuick" data-v="tomorrow">All of tomorrow</button><button class="btn sm" data-a="busyQuick" data-v="week">Next 7 days</button></div>
+  <hr><div class="grid2"><div><label>From</label><input type="date" id="bFrom" value="${t}"></div><div><label>To</label><input type="date" id="bTo" value="${t}"></div></div>
+  <label>How much</label><select id="bAmt"><option value="all">Whole day(s)</option><option value="60">1 hour less</option><option value="120">2 hours less</option><option value="180">3 hours less</option></select>
+  <button class="btn wide" style="margin-top:12px" data-a="busySave">Reschedule</button>
+  ${upcoming.length?`<hr><b>Upcoming busy days</b>`+upcoming.map(d=>`<div class="busy-item"><span>${fmtDate(d)} · ${state.busy[d]>=1440?'whole day':hm(state.busy[d])+' less'}</span><button class="btn sm ghost" data-a="busyDel" data-d="${d}">Remove</button></div>`).join(''):''}`);
+}
+function setBusy(d,min){state.busy[d]=min==='all'?9999:Math.min(9999,(state.busy[d]||0)+min)}
+
+function taskSheet(id){
+  const t=state.tasks.find(x=>x.id===id);if(!t)return;
+  openSheet(`<span class="chip" style="--c:${TRACKS[t.track].color}">${TRACKS[t.track].name} · Month ${t.month}</span><h3 style="margin-top:8px">${esc(t.title)}</h3>
+  ${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">Open resource ↗</a>`:''}
+  <div class="muted small" style="margin-top:6px">${hm(Math.min(t.doneMin,t.hours*60))} logged of ${hm(t.hours*60)}${t.done?' · done':''}</div>
+  <label>Log time manually (minutes)</label><div class="row"><input type="number" id="logMin" min="1" placeholder="e.g. 45" style="flex:1"><button class="btn" data-a="logManual" data-id="${t.id}">Log</button></div>
+  <div class="grid2"><div><label>Estimated hours</label><input type="number" id="tHours" min="0.5" step="0.5" value="${t.hours}"></div><div><label>Month</label><input type="number" id="tMonth" min="1" max="12" value="${t.month}"></div></div>
+  <label>Title</label><input id="tTitle" value="${esc(t.title)}"><label>Link</label><input id="tUrl" value="${esc(t.url)}" placeholder="https://">
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="taskSave" data-id="${t.id}">Save</button><button class="btn ghost" data-a="toggle" data-id="${t.id}">${t.done?'Mark not done':'Mark done'}</button><button class="btn danger" data-a="taskDel" data-id="${t.id}">Delete</button></div>`);
+}
+function addTaskSheet(){
+  openSheet(`<h3>Add to roadmap</h3><label>Title</label><input id="tTitle" placeholder="e.g. Kandel – Principles of Neural Science ch. 1–3">
+  <div class="grid2"><div><label>Track</label><select id="tTrack">${Object.entries(TRACKS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
+  <div><label>Estimated hours</label><input type="number" id="tHours" min="0.5" step="0.5" value="5"></div><div><label>Month</label><input type="number" id="tMonth" min="1" max="12" value="1"></div></div>
+  <label>Link (optional)</label><input id="tUrl" placeholder="https://"><button class="btn wide" style="margin-top:14px" data-a="taskAdd">Add</button>`);
+}
+function finishedSheet(t){
+  openSheet(`<h3>Did you finish “${esc(t.title)}”?</h3><div class="muted small">You’ve logged the full estimate (${hm(t.hours*60)}).</div>
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="toggle" data-id="${t.id}">Yes, mark done</button><button class="btn ghost" data-a="moreTime" data-id="${t.id}">Not yet — add 2 hours</button></div>`);
+}
+
+/* ---------- Actions ---------- */
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.add('hidden'),2600)}
+function commit(msg){save();render();if(msg)toast(msg)}
+const val=id=>document.getElementById(id)?.value;
+
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id,t=todayStr();
+  switch(a){
+    case'tab':view=el.dataset.v;window.scrollTo(0,0);render();break;
+    case'start':
+      if(state.active){toast('Finish the current session first');break}
+      state.active={taskId:id,planned:+el.dataset.min,start:Date.now(),notified:false};view='today';commit();window.scrollTo(0,0);
+      if(Notification?.permission==='default')Notification.requestPermission();break;
+    case'finish':{
+      const ac=state.active;if(!ac)break;const min=Math.max(1,Math.round((Date.now()-ac.start)/60000));
+      const task=state.tasks.find(x=>x.id===ac.taskId);state.log.push({date:t,taskId:ac.taskId,min});if(task)task.doneMin+=min;state.active=null;
+      commit(`Logged ${hm(min)}. Nice work.`);if(task&&!task.done&&remainingMin(task)===0)finishedSheet(task);break}
+    case'cancel':if(confirm('Discard this session without logging?')){state.active=null;commit()}break;
+    case'skip':setBusy(t,+el.dataset.min);commit('Moved to your next free slot');break;
+    case'busySheet':busySheet();break;
+    case'busyQuick':{
+      const v=el.dataset.v;
+      if(v==='today')setBusy(t,'all');else if(v==='tomorrow')setBusy(addDays(t,1),'all');else for(let i=0;i<7;i++)setBusy(addDays(t,i),'all');
+      closeSheet();commit('Rescheduled ✓');break}
+    case'busySave':{
+      const f=val('bFrom'),to=val('bTo')||f,amt=val('bAmt');if(!f||to<f){toast('Check the dates');break}
+      for(let d=f;d<=to;d=addDays(d,1))setBusy(d,amt==='all'?'all':+amt);closeSheet();commit('Rescheduled ✓');break}
+    case'busyDel':delete state.busy[el.dataset.d];save();busySheet();render();break;
+    case'ci':{
+      const d=el.dataset.d;state.checkins[d]=el.dataset.v;if(el.dataset.v==='busy')state.busy[d]=9999;
+      commit(el.dataset.v==='busy'?'Okay — excused.':'Logged as skipped. Today is a new chance.');break}
+    case'toggle':{const task=state.tasks.find(x=>x.id===id);if(task){task.done=!task.done;closeSheet();commit(task.done?'Marked done ✓':'Marked not done')}break}
+    case'moreTime':{const task=state.tasks.find(x=>x.id===id);task.hours+=2;closeSheet();commit('Added 2 hours');break}
+    case'task':taskSheet(id);break;
+    case'logManual':{const m=Math.round(+val('logMin'));if(!(m>0)){toast('Enter minutes');break}
+      const task=state.tasks.find(x=>x.id===id);state.log.push({date:t,taskId:id,min:m});task.doneMin+=m;closeSheet();commit(`Logged ${hm(m)}`);
+      if(!task.done&&remainingMin(task)===0)finishedSheet(task);break}
+    case'taskSave':{const task=state.tasks.find(x=>x.id===id);const hrs=+val('tHours'),mo=Math.round(+val('tMonth'));
+      if(hrs>0)task.hours=hrs;if(mo>0)task.month=mo;task.title=val('tTitle').trim()||task.title;task.url=val('tUrl').trim();closeSheet();commit('Saved');break}
+    case'taskDel':if(confirm('Delete this item from your roadmap?')){state.tasks=state.tasks.filter(x=>x.id!==id);closeSheet();commit('Deleted')}break;
+    case'addTask':addTaskSheet();break;
+    case'taskAdd':{const title=val('tTitle').trim();if(!title){toast('Give it a title');break}
+      state.tasks.push({id:'t'+(state.nextId++),track:val('tTrack'),month:Math.max(1,Math.round(+val('tMonth'))||1),title,hours:Math.max(.5,+val('tHours')||1),url:val('tUrl').trim(),doneMin:0,done:false});
+      closeSheet();commit('Added — plan updated');break}
+    case'ics':exportICS();break;
+    case'notif':
+      if(!('Notification' in window)){toast('Not supported here — use the calendar option');break}
+      if(Notification.permission==='denied'){toast('Notifications are blocked in your browser settings');break}
+      await Notification.requestPermission();render();if(Notification.permission==='granted')notify('Reminders are on','You’ll be pinged when a session starts (while the app is open).');break;
+    case'install':if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;render()}break;
+    case'hideInstall':state.ui.hideInstall=true;commit();break;
+    case'export':download(`study-coach-backup-${t}.json`,JSON.stringify(state,null,1),'application/json');break;
+    case'import':document.getElementById('importFile').click();break;
+    case'reset':if(confirm('Erase all progress and start over? This cannot be undone.')){state=defaultState();view='today';commit('Reset')}break;
+  }
+});
+
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const s=JSON.parse(await f.text());if(s.v!==1||!Array.isArray(s.tasks))throw 0;state=s;commit('Backup restored')}catch(_){toast('That file is not a Study Coach backup')}
+  e.target.value='';
+});
+
+document.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.s;if(!k)return;const s=state.settings;
+  if(k==='day'){const h=Math.max(0,Math.min(16,+el.value||0));s.dayMin[+el.dataset.i]=Math.round(h*60)}
+  else if(k==='start'||k==='end'){if(el.value)s[k]=el.value;if(s.end<=s.start){s.end=addDays(s.start,1)}}
+  else if(k==='sessionMin')s.sessionMin=Math.max(15,Math.min(180,+el.value||50));
+  else if(k==='breakMin')s.breakMin=Math.max(0,Math.min(60,+el.value||0));
+  else s[k]=el.value;
+  save();toast('Saved — plan updated');
+});
+
+/* ---------- Calendar export ---------- */
+function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function exportICS(){
+  const plan=buildPlan(),icsDT=(d,m)=>`${d.replace(/-/g,'')}T${pad(Math.floor(m/60)%24)}${pad(Math.round(m%60))}00`;
+  const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+  const n=new Date(),stamp=`${n.getUTCFullYear()}${pad(n.getUTCMonth()+1)}${pad(n.getUTCDate())}T${pad(n.getUTCHours())}${pad(n.getUTCMinutes())}00Z`;
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyCoach//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Study Coach'];
+  let count=0;
+  for(const day of plan.days.slice(0,14))day.sessions.forEach((s,i)=>{count++;
+    L.push('BEGIN:VEVENT',`UID:${day.date}-${i}@studycoach`,`DTSTAMP:${stamp}`,`DTSTART:${icsDT(day.date,s.start)}`,`DTEND:${icsDT(day.date,Math.min(s.start+s.min,1439))}`,
+      `SUMMARY:${icsEsc('📚 '+s.title)}`,`DESCRIPTION:${icsEsc(TRACKS[s.track].name+(s.url?' — '+s.url:''))}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Study time','TRIGGER:-PT5M','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  if(!count){toast('Nothing scheduled in the next 2 weeks');return}
+  download('study-plan.ics',L.join('\r\n'),'text/calendar');toast(`${count} sessions exported — open the file to add them`);
+}
+
+/* ---------- Notifications & timer ---------- */
+let notifTimers=[];
+async function notify(title,body){
+  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg)return reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'studycoach'});new Notification(title,{body,icon:'icon-192.png'})}catch(e){}
+}
+function scheduleNotifs(plan){
+  notifTimers.forEach(clearTimeout);notifTimers=[];
+  if(!('Notification' in window)||Notification.permission!=='granted'||state.active)return;
+  const day=plan.days.find(d=>d.date===todayStr());if(!day)return;
+  const n=new Date(),nowMs=(n.getHours()*60+n.getMinutes())*60000+n.getSeconds()*1000;
+  for(const s of day.sessions){const delay=s.start*60000-nowMs;
+    if(delay>30000)notifTimers.push(setTimeout(()=>notify(`Study time: ${s.title}`,`${hm(s.min)} of ${TRACKS[s.track].name}. Open the app and hit Start.`),delay))}
+}
+setInterval(()=>{
+  const el=document.getElementById('tmr'),a=state.active;if(!a)return;
+  const sec=Math.floor((Date.now()-a.start)/1000);
+  if(el)el.textContent=`${pad(Math.floor(sec/60))}:${pad(sec%60)}`,el.style.color=sec>=a.planned*60?'var(--good)':'';
+  if(!a.notified&&sec>=a.planned*60){a.notified=true;save();notify('Session complete ✓','Log it, then take your break.')}
+},1000);
+setInterval(()=>{if(view==='today'&&sheet.classList.contains('hidden')&&!document.activeElement.matches('input,select'))render()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sheet.classList.contains('hidden'))render()});
+
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view==='today')render()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+</script>
+</body>
+</html>
