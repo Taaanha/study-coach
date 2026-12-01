@@ -19,6 +19,7 @@ A phone can only install a web app from an `https://` address, so host this fold
 - **Today**: your sessions for today. *Start* runs a timer, *Finish & log* records the time.
 - **Can't now / I'm busy**: block part of a day, a whole day or a week. The plan rebuilds itself and tells you if your deadline is at risk.
 - **Check-ins**: if you skip a planned day, the app asks the next day whether you were busy or skipped. Skipped days are counted.
+- **Semester**: add university work (course, what to finish, hours, due date). It gets scheduled first, earliest deadline first, spread evenly so it's ready the day before it's due. You get a warning if something can't fit.
 - **Plan**: next 14 days, projected finish date, and *Add next 2 weeks to calendar* (an `.ics` file your phone calendar imports, with reminders 5 min before each session).
 - **Progress**: overall %, ideal-pace check, streak, skipped days, % of planned time kept, per-track bars, and the roadmap with overdue items.
 - **Settings (⚙)**: goal dates, hours per weekday, start times, session/break length, backup export/import.
